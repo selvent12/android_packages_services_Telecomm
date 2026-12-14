@@ -1007,6 +1007,9 @@ public class CallAudioRouteController extends CallsManagerListenerBase
             }
             mIsPending = true;
         }
+        // An exit that is already queued belongs to an earlier route. It must not end the new one,
+        // which sends its own exit once it has nothing left to wait for.
+        mHandler.removeMessages(EXIT_PENDING_ROUTE);
         boolean isMovingToActiveRouting = mIsActive != isDestRouteActive && isDestRouteActive;
         mPendingAudioRoute.setDestRoute(
                 isDestRouteActive,
