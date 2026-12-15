@@ -720,6 +720,11 @@ public class CallAudioRouteController implements CallAudioRouteAdapter {
                     mPendingAudioRoute.getDestRoute(), mIsActive, destRoute, isDestRouteActive,
                     isOriginAlreadyDisconnected);
 
+            if (mHandler.hasMessages(EXIT_PENDING_ROUTE)) {
+                // The earlier route is complete, the new one must not wait for its messages.
+                mPendingAudioRoute.clearPendingMessages();
+            }
+
             // Override the pending route destination.
             mPendingAudioRoute.setOrigRoute(mIsActive /* origin */,
                     mPendingAudioRoute.getDestRoute(), isDestRouteActive /* dest */,
@@ -744,6 +749,9 @@ public class CallAudioRouteController implements CallAudioRouteAdapter {
             }
             mIsPending = true;
         }
+        // An exit that is already queued belongs to an earlier route. It must not end the new one,
+        // which sends its own exit once it has nothing left to wait for.
+        mHandler.removeMessages(EXIT_PENDING_ROUTE);
         boolean isMovingToActiveRouting = mIsActive != isDestRouteActive && isDestRouteActive;
         mPendingAudioRoute.setDestRoute(isDestRouteActive, destRoute,
                 mBluetoothRoutes.get(destRoute), shouldAvoidBtDisconnect,
